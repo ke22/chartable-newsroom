@@ -141,3 +141,8 @@ async def shortlist_story_card(card_id: UUID, db: AsyncSession = Depends(get_db)
 @router.post("/{card_id}/qualify", response_model=StoryCardRead)
 async def qualify_story_card(card_id: UUID, db: AsyncSession = Depends(get_db)):
     return await _apply_event(card_id, "qualified", {}, "system", db)
+
+
+@router.post("/{card_id}/send-for-review", response_model=StoryCardRead)
+async def send_for_review(card_id: UUID, db: AsyncSession = Depends(get_db)):
+    return await _apply_event(card_id, "sent_for_review", {}, "system", db)

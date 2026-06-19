@@ -33,10 +33,36 @@ docker compose -f infrastructure/docker/docker-compose.yml up -d
 
 - **Phase 0** ✅ Foundation — schema, state machine, audit, Docker
 - **Phase 1** ✅ Vertical slice — story card → dataset upload → chart spec → editorial approval
-- **Phase 2** 🔲 Intake — RSS connector, claim extraction, top-5 shortlist
-- **Phase 3** 🔲 Dataset workflow — data contracts, versioned storage, Sheets export
-- **Phase 4** 🔲 Chart workflow — chart agent, embed package, CMS adapter
-- **Phase 5** 🔲 MCP — read-only tools after core is stable
+- **Phase 2** ✅ Intake — RSS connector, claim extraction, top-5 shortlist
+- **Phase 3** ✅ Dataset workflow — data contracts, versioned storage, QA reports
+- **Phase 4** ✅ Chart workflow — chart agent (AI → Vega-Lite), generate-spec endpoint
+- **Phase 5** ✅ MCP — read-only tools (list_story_cards, get_story_card, get_pipeline_summary, audit trail)
+
+## MCP server (Phase 5)
+
+Connect Claude Desktop or any MCP client to the live API:
+
+```bash
+cd packages/mcp
+pip install -e .
+CHARTABLE_API_URL=http://localhost:8000 python server.py
+```
+
+Claude Desktop config (`~/.claude/claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "chartable-newsroom": {
+      "command": "python",
+      "args": ["/path/to/chartable-newsroom/packages/mcp/server.py"],
+      "env": { "CHARTABLE_API_URL": "http://localhost:8000" }
+    }
+  }
+}
+```
+
+Available tools: `list_story_cards`, `get_story_card`, `get_story_audit_trail`, `list_datasets`, `get_pipeline_summary`.
 
 ## Docs
 

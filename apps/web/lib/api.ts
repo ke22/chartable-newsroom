@@ -29,6 +29,19 @@ export const api = {
         method: "POST",
         body: JSON.stringify({ reason, reviewer_id }),
       }),
+    sendForReview: (id: string) =>
+      apiFetch<StoryCard>(`/api/v1/story-cards/${id}/send-for-review`, {
+        method: "POST",
+        body: "{}",
+      }),
+  },
+  intake: {
+    run: () =>
+      apiFetch<{ created: number; skipped: number; candidates: string[] }>("/api/v1/intake/run", {
+        method: "POST",
+      }),
+    shortlist: () =>
+      apiFetch<StoryCard[]>("/api/v1/intake/shortlist", { method: "POST" }),
   },
   chartSpecs: {
     previewUrl: (id: string) => `${API_BASE}/api/v1/chart-specs/${id}/preview`,

@@ -16,6 +16,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </span>
           <a href="/dashboard" className="text-slate-400 hover:text-white transition-colors">Dashboard</a>
           <a href="/story-cards" className="text-slate-400 hover:text-white transition-colors">Stories</a>
+          <a href="/intake" className="text-slate-400 hover:text-white transition-colors">Intake</a>
         </nav>
         <main className="max-w-7xl mx-auto px-6 py-8">{children}</main>
       </body>
