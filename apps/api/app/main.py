@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
-from app.routers import audit, charts, datasets, story_cards
+from app.routers import audit, charts, datasets, intake, story_cards
 
 app = FastAPI(
     title="Chartable Newsroom API",
@@ -24,6 +24,7 @@ app.include_router(story_cards.router)
 app.include_router(datasets.router)
 app.include_router(charts.router)
 app.include_router(audit.router)
+app.include_router(intake.router)
 
 
 @app.get("/health")

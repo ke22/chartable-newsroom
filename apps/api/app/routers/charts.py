@@ -6,6 +6,7 @@ from fastapi.responses import Response
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.agents.chart_agent import generate_chart_spec
 from app.database import get_db
 from app.schemas.chart import ChartBriefCreate, ChartBriefRead, ChartSpecCreate, ChartSpecRead
 from app.services import audit_service
@@ -126,3 +127,42 @@ async def request_revision(spec_id: UUID, comment: str = "", reviewer_id: str = 
                                {"comment": comment}, actor_type="human", actor_id=reviewer_id)
     await db.commit()
     return ChartSpecRead.model_validate(dict(row))
+
+
+@router.post("/chart-briefs/{brief_id}/generate-spec", response_model=ChartSpecRead, status_code=201)
+async def generate_spec_from_brief(brief_id: UUID, db: AsyncSession = Depends(get_db)):
+    """Use the chart agent to generate a Vega-Lite spec from a chart brief + dataset."""
+    try:
+        spec_json = await generate_chart_spec(brief_id, db)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e)) from e
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"Chart agent error: {e}") from e
+
+    # Derive title from the brief
+    brief_result = await db.execute(
+        text("SELECT core_question FROM chart_briefs WHERE id = :id"), {"id": str(brief_id)}
+    )
+    brief_row = brief_result.mappings().one_or_none()
+    chart_title = spec_json.get("title") or (brief_row["core_question"] if brief_row else "Chart")
+
+    result = await db.execute(
+        text("""
+            INSERT INTO chart_specs
+                (chart_brief_id, renderer_type, spec_json, title, source_note)
+            VALUES
+                (:chart_brief_id, 'vega-lite', :spec_json::jsonb, :title, 'AI-generated')
+            RETURNING *
+        """),
+        {
+            "chart_brief_id": str(brief_id),
+            "spec_json": json.dumps(spec_json),
+            "title": str(chart_title)[:500],
+        },
+    )
+    spec = ChartSpecRead.model_validate(dict(result.mappings().one()))
+    await audit_service.record(db, "chart_spec", spec.id, "chart_spec_generated",
+                               {"brief_id": str(brief_id)},
+                               actor_type="agent", actor_id="chart_agent")
+    await db.commit()
+    return spec
