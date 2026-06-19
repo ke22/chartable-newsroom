@@ -34,8 +34,8 @@ async def run_intake_endpoint(limit: int = 20, db: AsyncSession = Depends(get_db
                     (title, summary, story_question, numeric_claims, entities,
                      news_relevance_score, status, created_by)
                 VALUES
-                    (:title, :summary, :story_question, :numeric_claims::jsonb,
-                     :entities::jsonb, :score, 'DISCOVERED', 'intake_agent')
+                    (:title, :summary, :story_question, CAST(:numeric_claims AS jsonb),
+                     CAST(:entities AS jsonb), :score, 'DISCOVERED', 'intake_agent')
                 RETURNING *
             """),
             {

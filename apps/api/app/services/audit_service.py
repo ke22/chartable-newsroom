@@ -24,7 +24,7 @@ async def record(
     await db.execute(
         text("""
             INSERT INTO audit_events (entity_type, entity_id, event_type, actor_type, actor_id, payload_json)
-            VALUES (:entity_type, :entity_id, :event_type, :actor_type, :actor_id, :payload::jsonb)
+            VALUES (:entity_type, :entity_id, :event_type, :actor_type, :actor_id, CAST(:payload AS jsonb))
         """),
         {
             "entity_type": entity_type,

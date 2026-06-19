@@ -75,7 +75,7 @@ async def import_dataset(
                  row_count)
             VALUES
                 (:dataset_id, :version_number, NOW(), :checksum,
-                 :storage_uri, :contract::jsonb, :qa_report::jsonb,
+                 :storage_uri, CAST(:contract AS jsonb), CAST(:qa_report AS jsonb),
                  :status, :row_count)
             RETURNING *
         """),

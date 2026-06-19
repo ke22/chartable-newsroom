@@ -1,6 +1,7 @@
 """
-Intake Agent — finds potentially chartable stories from CNA RSS.
+Intake Agent — finds potentially chartable stories from an RSS feed.
 
+Default feed: LTN (Liberty Times) breaking news.
 Prompt ported from live-chart's buildCandidatePrompt() and adapted for the
 Chartable Newsroom data model (StoryCard instead of ChartCandidate).
 """
@@ -21,11 +22,14 @@ async def fetch_cna_items(limit: int = 20) -> list[dict[str, Any]]:
         resp.raise_for_status()
     root = ET.fromstring(resp.text)
     items = []
+    def _text(elem: ET.Element | None, default: str = "") -> str:
+        return (elem.text or default) if elem is not None else default
+
     for item in root.iter("item"):
-        title = (item.find("title") or type("", (), {"text": ""})()).text or ""
-        link = (item.find("link") or type("", (), {"text": ""})()).text or ""
-        desc = (item.find("description") or type("", (), {"text": ""})()).text or ""
-        pub_date = (item.find("pubDate") or type("", (), {"text": None})()).text
+        title = _text(item.find("title"))
+        link = _text(item.find("link"))
+        desc = _text(item.find("description"))
+        pub_date = _text(item.find("pubDate"), "") or None
         items.append({"title": title, "url": link, "description": desc, "pub_date": pub_date})
         if len(items) >= limit:
             break

@@ -41,8 +41,8 @@ async def create_story_card(body: StoryCardCreate, db: AsyncSession = Depends(ge
         text("""
             INSERT INTO story_cards (title, summary, event_date, source_document_ids,
                 entities, locations, numeric_claims, story_question, created_by)
-            VALUES (:title, :summary, :event_date, :source_doc_ids::uuid[],
-                :entities::jsonb, :locations::jsonb, :numeric_claims::jsonb,
+            VALUES (:title, :summary, :event_date, CAST(:source_doc_ids AS uuid[]),
+                CAST(:entities AS jsonb), CAST(:locations AS jsonb), CAST(:numeric_claims AS jsonb),
                 :story_question, :created_by)
             RETURNING *
         """),

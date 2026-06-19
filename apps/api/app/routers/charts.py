@@ -23,7 +23,7 @@ async def create_chart_brief(body: ChartBriefCreate, db: AsyncSession = Depends(
                  primary_chart_type, alternative_chart_types, editorial_angle, notes, risk_note)
             VALUES
                 (:story_card_id, :dataset_version_id, :core_question, :reader_takeaway,
-                 :primary_chart_type, :alt_types::text[], :editorial_angle, :notes, :risk_note)
+                 :primary_chart_type, CAST(:alt_types AS text[]), :editorial_angle, :notes, :risk_note)
             RETURNING *
         """),
         {
@@ -48,7 +48,7 @@ async def create_chart_spec(body: ChartSpecCreate, db: AsyncSession = Depends(ge
                 (chart_brief_id, renderer_type, spec_json, design_token_version,
                  title, subtitle, source_note, methodology_note, alt_text)
             VALUES
-                (:chart_brief_id, :renderer_type, :spec_json::jsonb, :design_token_version,
+                (:chart_brief_id, :renderer_type, CAST(:spec_json AS jsonb), :design_token_version,
                  :title, :subtitle, :source_note, :methodology_note, :alt_text)
             RETURNING *
         """),
@@ -151,7 +151,7 @@ async def generate_spec_from_brief(brief_id: UUID, db: AsyncSession = Depends(ge
             INSERT INTO chart_specs
                 (chart_brief_id, renderer_type, spec_json, title, source_note)
             VALUES
-                (:chart_brief_id, 'vega-lite', :spec_json::jsonb, :title, 'AI-generated')
+                (:chart_brief_id, 'vega-lite', CAST(:spec_json AS jsonb), :title, 'AI-generated')
             RETURNING *
         """),
         {
