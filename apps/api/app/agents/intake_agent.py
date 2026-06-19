@@ -19,13 +19,20 @@ from app.config import settings
 
 # Pre-filter: article text must contain a number AND a chartable signal
 _HAS_DIGIT = re.compile(r"\d")
-_HAS_CHARTABLE = re.compile(r"%|億|萬|千|百|增|減|成長|下降|升|降|攀升|滑落|新高|新低")
+_HAS_CHARTABLE_ZH = re.compile(r"%|億|萬|千|百|增|減|成長|下降|升|降|攀升|滑落|新高|新低")
+_HAS_CHARTABLE_EN = re.compile(
+    r"%|billion|million|trillion|rose|fell|grew|declined|surged|dropped"
+    r"|percent|index|rate|growth|output|exports?|imports?|GDP|inflation|deficit"
+)
 
 
 def _is_eligible(item: dict[str, Any]) -> bool:
     # Combine article_text + description so description acts as fallback
     text = (item.get("article_text") or "") + " " + (item.get("description") or "")
-    return bool(_HAS_DIGIT.search(text) and _HAS_CHARTABLE.search(text))
+    return bool(
+        _HAS_DIGIT.search(text)
+        and (_HAS_CHARTABLE_ZH.search(text) or _HAS_CHARTABLE_EN.search(text))
+    )
 
 
 def _text(elem: ET.Element | None, default: str = "") -> str:
@@ -58,10 +65,20 @@ async def _fetch_article_text(client: httpx.AsyncClient, url: str) -> str:
                 text = re.sub(r"&[a-z#0-9]+;", " ", text, flags=re.IGNORECASE)
                 text = re.sub(r"\s+", " ", text).strip()
                 return text[:5000]
-            # No paragraph div found — return empty (don't use generic noisy extractor)
             return ""
 
-        # Generic fallback for non-CNA sites (ported from live-chart extractArticleText)
+        # BBC: article body is split into data-component="text-block" divs
+        if "bbc.com" in url or "bbc.co.uk" in url:
+            blocks = re.findall(r'data-component="text-block"[^>]*>([\s\S]*?)(?=data-component=|</article|$)', html)
+            if blocks:
+                raw = " ".join(blocks)
+                text = re.sub(r"<[^>]*>?", " ", raw)  # strip complete and partial tags
+                text = re.sub(r"&[a-z#0-9]+;", " ", text, flags=re.IGNORECASE)
+                text = re.sub(r"\s+", " ", text).strip()
+                return text[:5000]
+            return ""
+
+        # Generic fallback for other sites (ported from live-chart extractArticleText)
         cleaned = re.sub(r"<script[\s\S]*?</script>", "", html, flags=re.IGNORECASE)
         cleaned = re.sub(r"<style[\s\S]*?</style>", "", cleaned, flags=re.IGNORECASE)
         parts: list[str] = []
