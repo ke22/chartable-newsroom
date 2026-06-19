@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     storage_backend: str = "local"
     storage_local_path: str = "./storage"
 
-    cna_rss_url: str = "https://news.ltn.com.tw/rss/all.xml"
+    cna_rss_url: str = "https://feeds.feedburner.com/rsscna/finance,https://feeds.feedburner.com/rsscna/politics,https://feeds.feedburner.com/rsscna/social"
 
 
 settings = Settings()

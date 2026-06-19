@@ -67,7 +67,11 @@ class GeminiProvider(AIProvider):
                 json={
                     "system_instruction": {"parts": [{"text": system}]},
                     "contents": [{"parts": [{"text": user}]}],
-                    "generationConfig": {"maxOutputTokens": 2048, "temperature": 0.3},
+                    "generationConfig": {
+                        "maxOutputTokens": 4096,
+                        "temperature": 0.1,
+                        "responseMimeType": "application/json",
+                    },
                 },
                 timeout=60,
             )
