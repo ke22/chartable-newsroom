@@ -38,6 +38,9 @@ class StoryCardRead(BaseModel):
     status: str
     created_by: str
     updated_at: datetime
+    data_status: str | None = None
+    data_source_url: str | None = None
+    story_dimensions: dict | None = None
 
     model_config = {"from_attributes": True}
 

@@ -42,6 +42,20 @@ export const api = {
       }),
     shortlist: () =>
       apiFetch<StoryCard[]>("/api/v1/intake/shortlist", { method: "POST" }),
+    auditShortlist: () =>
+      apiFetch<AuditShortlistResult>("/api/v1/intake/audit-shortlist", { method: "POST" }),
+  },
+  portalMonitor: {
+    run: () =>
+      apiFetch<{ checked: number; new_signals: number; errors: number }>(
+        "/api/v1/portal-monitor/run",
+        { method: "POST" },
+      ),
+    createStories: () =>
+      apiFetch<{ stories_created: number; signals_skipped: number }>(
+        "/api/v1/portal-monitor/create-stories",
+        { method: "POST" },
+      ),
   },
   chartSpecs: {
     previewUrl: (id: string) => `${API_BASE}/api/v1/chart-specs/${id}/preview`,
@@ -56,6 +70,18 @@ export const api = {
 
 // ── Types (mirrors Pydantic schemas) ──────────────────────────────────────────
 
+export interface Observation {
+  metric: string;
+  value: number | string;
+  unit: string | null;
+  entity: string | null;
+  time: string | null;
+  comparator: string | null;
+  evidence_span: string | null;
+  context: string | null;
+  source_type: "official" | "company" | "estimate" | "unknown" | null;
+}
+
 export interface StoryCard {
   id: string;
   title: string;
@@ -65,8 +91,28 @@ export interface StoryCard {
   story_question: string | null;
   news_relevance_score: number | null;
   status: string;
-  numeric_claims: unknown[];
+  numeric_claims: Observation[];
   entities: unknown[];
+  data_status: string | null;
+  data_source_url: string | null;
+}
+
+export interface AuditVerdict {
+  id: string;
+  title: string;
+  verdict: "keep" | "reject" | "error";
+  passes: number;
+  chartability?: { verdict: "pass" | "fail"; reason: string };
+  taiwan_mechanism?: { verdict: "pass" | "fail"; reason: string };
+  editorial_value?: { verdict: "pass" | "fail"; reason: string };
+  override_reason?: string;
+  error?: string;
+}
+
+export interface AuditShortlistResult {
+  kept: number;
+  demoted: number;
+  verdicts: AuditVerdict[];
 }
 
 export interface AuditEvent {

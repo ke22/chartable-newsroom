@@ -97,6 +97,11 @@ CREATE TABLE story_cards (
 CREATE INDEX idx_story_cards_status ON story_cards (status);
 CREATE INDEX idx_story_cards_discovered_at ON story_cards (discovered_at DESC);
 
+-- data validation columns (two-axis state model: story status ⊥ data status)
+ALTER TABLE story_cards ADD COLUMN IF NOT EXISTS data_status TEXT;
+ALTER TABLE story_cards ADD COLUMN IF NOT EXISTS data_source_url TEXT;
+ALTER TABLE story_cards ADD COLUMN IF NOT EXISTS story_dimensions JSONB;
+
 -- ── claims ────────────────────────────────────────────────────────────────────
 
 CREATE TABLE claims (
@@ -227,6 +232,24 @@ CREATE TABLE publications (
   version         INTEGER NOT NULL DEFAULT 1,
   correction_note TEXT
 );
+
+-- ── dataset_signals ───────────────────────────────────────────────────────────
+-- Represents a confirmed dataset update detected by the portal monitor (lane C).
+-- Distinct from Story Card: a signal becomes a story only when newsworthy.
+
+CREATE TABLE dataset_signals (
+  id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  portal_key      TEXT NOT NULL,
+  dataset_title   TEXT,
+  source_url      TEXT NOT NULL,
+  detected_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  dataset_summary JSONB,
+  story_card_id   UUID REFERENCES story_cards (id),
+  CONSTRAINT uq_dataset_signals_portal_url UNIQUE (portal_key, source_url)
+);
+
+CREATE INDEX idx_dataset_signals_portal_key ON dataset_signals (portal_key);
+CREATE INDEX idx_dataset_signals_story_card ON dataset_signals (story_card_id);
 
 -- ── audit_events ──────────────────────────────────────────────────────────────
 

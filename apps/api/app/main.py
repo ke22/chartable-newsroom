@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.config import settings
-from app.routers import audit, charts, datasets, intake, story_cards
+from app.routers import audit, charts, datasets, intake, portal_monitor, story_cards
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +36,7 @@ app.include_router(datasets.router)
 app.include_router(charts.router)
 app.include_router(audit.router)
 app.include_router(intake.router)
+app.include_router(portal_monitor.router)
 
 
 @app.get("/health")
